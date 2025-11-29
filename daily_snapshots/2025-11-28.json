@@ -1,0 +1,950 @@
+{
+  "date_index_kospi": "2025-11-28",
+  "date_index_kosdaq": "2025-11-28",
+  "date_flow": "2025-11-28",
+  "date_sector": "2025-11-28",
+  "index": {
+    "KOSPI": {
+      "date": "2025-11-28",
+      "market": "KOSPI",
+      "close": 3926.59,
+      "change": -60.31999999999971,
+      "change_rate": -1.5129511325813654,
+      "open": 3995.3,
+      "high": 3995.3,
+      "low": 3921.89,
+      "volume": 241922807.0,
+      "turnover": 11927326021478.0,
+      "prev_close": 3986.91
+    },
+    "KOSDAQ": {
+      "date": "2025-11-28",
+      "market": "KOSDAQ",
+      "close": 912.67,
+      "change": 32.610000000000014,
+      "change_rate": 3.7054291752835056,
+      "open": 888.75,
+      "high": 912.67,
+      "low": 888.1,
+      "volume": 802794496.0,
+      "turnover": 11749565431796.0,
+      "prev_close": 880.06
+    }
+  },
+  "flow": {
+    "date": "2025-11-28",
+    "KOSPI": {
+      "date": "2025-11-28",
+      "market": "KOSPI",
+      "individual": 1568455037497,
+      "institution": 458703640136,
+      "foreign": -2036874237208,
+      "etc_corp": 9715559575,
+      "total": 0
+    },
+    "KOSDAQ": {
+      "date": "2025-11-28",
+      "market": "KOSDAQ",
+      "individual": -1044379069777,
+      "institution": 602996423373,
+      "foreign": 488460764461,
+      "etc_corp": -47078118057,
+      "total": 0
+    }
+  },
+  "sector": {
+    "date": "2025-11-28",
+    "items": [
+      {
+        "date": "2025-11-28",
+        "code": "1001",
+        "close": 3926.59,
+        "change": -60.31999999999971,
+        "change_rate": -1.5129511325813654,
+        "name": "코스피",
+        "market": "KOSPI",
+        "prev_close": 3986.91
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1002",
+        "close": 4043.95,
+        "change": -74.51000000000022,
+        "change_rate": -1.8091713893057166,
+        "name": "코스피 대형주",
+        "market": "KOSPI",
+        "prev_close": 4118.46
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1003",
+        "close": 3749.0,
+        "change": 6.519999999999982,
+        "change_rate": 0.17421602787456397,
+        "name": "코스피 중형주",
+        "market": "KOSPI",
+        "prev_close": 3742.48
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1004",
+        "close": 2478.47,
+        "change": 25.639999999999873,
+        "change_rate": 1.0453231573325454,
+        "name": "코스피 소형주",
+        "market": "KOSPI",
+        "prev_close": 2452.83
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1005",
+        "close": 4717.38,
+        "change": 20.230000000000473,
+        "change_rate": 0.43068669299469836,
+        "name": "음식료·담배",
+        "market": "KOSPI",
+        "prev_close": 4697.15
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1006",
+        "close": 244.97,
+        "change": 1.4699999999999989,
+        "change_rate": 0.6036960985626278,
+        "name": "섬유·의류",
+        "market": "KOSPI",
+        "prev_close": 243.5
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1007",
+        "close": 274.57,
+        "change": 1.009999999999991,
+        "change_rate": 0.3692060242725511,
+        "name": "종이·목재",
+        "market": "KOSPI",
+        "prev_close": 273.56
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1008",
+        "close": 4297.18,
+        "change": -55.17999999999938,
+        "change_rate": -1.2678179194735588,
+        "name": "화학",
+        "market": "KOSPI",
+        "prev_close": 4352.36
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1009",
+        "close": 17138.24,
+        "change": -87.34999999999854,
+        "change_rate": -0.5070943868976246,
+        "name": "제약",
+        "market": "KOSPI",
+        "prev_close": 17225.59
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1010",
+        "close": 3977.61,
+        "change": 18.59999999999991,
+        "change_rate": 0.46981442330279305,
+        "name": "비금속",
+        "market": "KOSPI",
+        "prev_close": 3959.01
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1011",
+        "close": 6452.5,
+        "change": 0.8000000000001819,
+        "change_rate": 0.012399832602262689,
+        "name": "금속",
+        "market": "KOSPI",
+        "prev_close": 6451.7
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1012",
+        "close": 2717.36,
+        "change": -20.109999999999673,
+        "change_rate": -0.7346199227753974,
+        "name": "기계·장비",
+        "market": "KOSPI",
+        "prev_close": 2737.47
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1013",
+        "close": 43461.02,
+        "change": -1274.300000000003,
+        "change_rate": -2.848532211237123,
+        "name": "전기전자",
+        "market": "KOSPI",
+        "prev_close": 44735.32
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1014",
+        "close": 1450.78,
+        "change": 24.62999999999988,
+        "change_rate": 1.7270273112926326,
+        "name": "의료·정밀기기",
+        "market": "KOSPI",
+        "prev_close": 1426.15
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1015",
+        "close": 4444.61,
+        "change": -45.89000000000033,
+        "change_rate": -1.0219351965260066,
+        "name": "운송장비·부품",
+        "market": "KOSPI",
+        "prev_close": 4490.5
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1016",
+        "close": 470.85,
+        "change": -8.229999999999961,
+        "change_rate": -1.7178759288636474,
+        "name": "유통",
+        "market": "KOSPI",
+        "prev_close": 479.08
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1017",
+        "close": 1537.47,
+        "change": 13.539999999999964,
+        "change_rate": 0.8884922535811989,
+        "name": "전기·가스",
+        "market": "KOSPI",
+        "prev_close": 1523.93
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1018",
+        "close": 95.01,
+        "change": 1.3299999999999983,
+        "change_rate": 1.4197267292912021,
+        "name": "건설",
+        "market": "KOSPI",
+        "prev_close": 93.68
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1019",
+        "close": 1761.05,
+        "change": 7.5,
+        "change_rate": 0.4277038008611104,
+        "name": "운송·창고",
+        "market": "KOSPI",
+        "prev_close": 1753.55
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1020",
+        "close": 482.54,
+        "change": -0.6800000000000068,
+        "change_rate": -0.14072265220810537,
+        "name": "통신",
+        "market": "KOSPI",
+        "prev_close": 483.22
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1021",
+        "close": 752.5,
+        "change": -2.259999999999991,
+        "change_rate": -0.2994329323228564,
+        "name": "금융",
+        "market": "KOSPI",
+        "prev_close": 754.76
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1024",
+        "close": 4098.6,
+        "change": -22.199999999999818,
+        "change_rate": -0.5387303436225931,
+        "name": "증권",
+        "market": "KOSPI",
+        "prev_close": 4120.8
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1025",
+        "close": 29567.26,
+        "change": -133.9900000000016,
+        "change_rate": -0.4511257943689293,
+        "name": "보험",
+        "market": "KOSPI",
+        "prev_close": 29701.25
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1026",
+        "close": 1347.05,
+        "change": -17.63000000000011,
+        "change_rate": -1.2918779494093933,
+        "name": "일반서비스",
+        "market": "KOSPI",
+        "prev_close": 1364.68
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1027",
+        "close": 10446.25,
+        "change": -212.70999999999913,
+        "change_rate": -1.9955980696052817,
+        "name": "제조",
+        "market": "KOSPI",
+        "prev_close": 10658.96
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1028",
+        "close": 554.0,
+        "change": -9.360000000000014,
+        "change_rate": -1.6614598125532545,
+        "name": "코스피 200",
+        "market": "KOSPI",
+        "prev_close": 563.36
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1034",
+        "close": 4196.31,
+        "change": -74.36999999999989,
+        "change_rate": -1.7414088622889068,
+        "name": "코스피 100",
+        "market": "KOSPI",
+        "prev_close": 4270.68
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1035",
+        "close": 3922.06,
+        "change": -73.71000000000004,
+        "change_rate": -1.8447007710654026,
+        "name": "코스피 50",
+        "market": "KOSPI",
+        "prev_close": 3995.77
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1045",
+        "close": 986.96,
+        "change": -1.4800000000000182,
+        "change_rate": -0.1497308890777405,
+        "name": "부동산",
+        "market": "KOSPI",
+        "prev_close": 988.44
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1046",
+        "close": 1248.09,
+        "change": -12.550000000000182,
+        "change_rate": -0.9955260819901146,
+        "name": "IT 서비스",
+        "market": "KOSPI",
+        "prev_close": 1260.64
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1047",
+        "close": 1324.84,
+        "change": 11.720000000000027,
+        "change_rate": 0.8925307664189128,
+        "name": "오락·문화",
+        "market": "KOSPI",
+        "prev_close": 1313.12
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1150",
+        "close": 2128.22,
+        "change": -23.600000000000364,
+        "change_rate": -1.0967460103540427,
+        "name": "코스피 200 커뮤니케이션서비스",
+        "market": "KOSPI",
+        "prev_close": 2151.82
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1151",
+        "close": 447.79,
+        "change": -1.1299999999999955,
+        "change_rate": -0.25171522765748805,
+        "name": "코스피 200 건설",
+        "market": "KOSPI",
+        "prev_close": 448.92
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1152",
+        "close": 1288.44,
+        "change": -32.440000000000055,
+        "change_rate": -2.4559384652655845,
+        "name": "코스피 200 중공업",
+        "market": "KOSPI",
+        "prev_close": 1320.88
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1153",
+        "close": 1188.17,
+        "change": 2.5900000000001455,
+        "change_rate": 0.21845847602018809,
+        "name": "코스피 200 철강/소재",
+        "market": "KOSPI",
+        "prev_close": 1185.58
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1154",
+        "close": 1409.49,
+        "change": -18.680000000000064,
+        "change_rate": -1.307967538878429,
+        "name": "코스피 200 에너지/화학",
+        "market": "KOSPI",
+        "prev_close": 1428.17
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1155",
+        "close": 5171.92,
+        "change": -90.10999999999967,
+        "change_rate": -1.7124569795307072,
+        "name": "코스피 200 정보기술",
+        "market": "KOSPI",
+        "prev_close": 5262.03
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1156",
+        "close": 1279.97,
+        "change": 0.8500000000001364,
+        "change_rate": 0.0664519357058084,
+        "name": "코스피 200 금융",
+        "market": "KOSPI",
+        "prev_close": 1279.12
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1157",
+        "close": 1307.34,
+        "change": -0.18000000000006366,
+        "change_rate": -0.013766519823793415,
+        "name": "코스피 200 생활소비재",
+        "market": "KOSPI",
+        "prev_close": 1307.52
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1158",
+        "close": 1948.5,
+        "change": 5.150000000000091,
+        "change_rate": 0.2650063035480017,
+        "name": "코스피 200 경기소비재",
+        "market": "KOSPI",
+        "prev_close": 1943.35
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1159",
+        "close": 996.0,
+        "change": -15.830000000000041,
+        "change_rate": -1.5644920589427118,
+        "name": "코스피 200 산업재",
+        "market": "KOSPI",
+        "prev_close": 1011.83
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1160",
+        "close": 2387.5,
+        "change": 15.820000000000164,
+        "change_rate": 0.6670377116643124,
+        "name": "코스피 200 헬스케어",
+        "market": "KOSPI",
+        "prev_close": 2371.68
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1167",
+        "close": 2004.52,
+        "change": -10.789999999999964,
+        "change_rate": -0.53540150150597,
+        "name": "코스피 200 중소형주",
+        "market": "KOSPI",
+        "prev_close": 2015.31
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1168",
+        "close": 1238.21,
+        "change": -0.30999999999994543,
+        "change_rate": -0.025029874366174584,
+        "name": "코스피 200 경기방어소비재지수",
+        "market": "KOSPI",
+        "prev_close": 1238.52
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1182",
+        "close": 418.7,
+        "change": -5.199999999999989,
+        "change_rate": -1.2267044114177845,
+        "name": "코스피 200 초대형제외 지수",
+        "market": "KOSPI",
+        "prev_close": 423.9
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1224",
+        "close": 553.75,
+        "change": -9.360000000000014,
+        "change_rate": -1.662197439221469,
+        "name": "코스피 200 비중상한 30%",
+        "market": "KOSPI",
+        "prev_close": 563.11
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1227",
+        "close": 554.43,
+        "change": -9.370000000000005,
+        "change_rate": -1.6619368570415052,
+        "name": "코스피 200 비중상한 25%",
+        "market": "KOSPI",
+        "prev_close": 563.8
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1232",
+        "close": 543.62,
+        "change": -8.840000000000032,
+        "change_rate": -1.6001158454910818,
+        "name": "코스피 200 비중상한 20%",
+        "market": "KOSPI",
+        "prev_close": 552.46
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1244",
+        "close": 4140.44,
+        "change": 23.36999999999989,
+        "change_rate": 0.5676366930851283,
+        "name": "코스피200제외 코스피지수",
+        "market": "KOSPI",
+        "prev_close": 4117.07
+      },
+      {
+        "date": "2025-11-28",
+        "code": "1894",
+        "close": 1736.11,
+        "change": -38.700000000000045,
+        "change_rate": -2.1805150973907095,
+        "name": "코스피 200 TOP 10",
+        "market": "KOSPI",
+        "prev_close": 1774.81
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2001",
+        "close": 912.67,
+        "change": 32.610000000000014,
+        "change_rate": 3.7054291752835056,
+        "name": "코스닥",
+        "market": "KOSDAQ",
+        "prev_close": 880.06
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2002",
+        "close": 2311.11,
+        "change": 102.26000000000022,
+        "change_rate": 4.629558367476299,
+        "name": "코스닥 대형주",
+        "market": "KOSDAQ",
+        "prev_close": 2208.85
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2003",
+        "close": 840.75,
+        "change": 27.230000000000018,
+        "change_rate": 3.347182613826337,
+        "name": "코스닥 중형주",
+        "market": "KOSDAQ",
+        "prev_close": 813.52
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2004",
+        "close": 2505.2,
+        "change": 54.789999999999964,
+        "change_rate": 2.235952350831084,
+        "name": "코스닥 소형주",
+        "market": "KOSDAQ",
+        "prev_close": 2450.41
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2012",
+        "close": 6321.99,
+        "change": 219.84999999999945,
+        "change_rate": 3.6028344154673513,
+        "name": "일반서비스",
+        "market": "KOSDAQ",
+        "prev_close": 6102.14
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2024",
+        "close": 2832.93,
+        "change": 110.29999999999973,
+        "change_rate": 4.051229876993926,
+        "name": "제조",
+        "market": "KOSDAQ",
+        "prev_close": 2722.63
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2026",
+        "close": 76.8,
+        "change": 0.39000000000000057,
+        "change_rate": 0.5104043973301932,
+        "name": "건설",
+        "market": "KOSDAQ",
+        "prev_close": 76.41
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2027",
+        "close": 474.37,
+        "change": 15.069999999999993,
+        "change_rate": 3.2810799042020453,
+        "name": "유통",
+        "market": "KOSDAQ",
+        "prev_close": 459.3
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2029",
+        "close": 2697.67,
+        "change": 4.849999999999909,
+        "change_rate": 0.18010858505209815,
+        "name": "운송·창고",
+        "market": "KOSDAQ",
+        "prev_close": 2692.82
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2031",
+        "close": 1418.94,
+        "change": 40.5,
+        "change_rate": 2.938103943588404,
+        "name": "금융",
+        "market": "KOSDAQ",
+        "prev_close": 1378.44
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2037",
+        "close": 481.06,
+        "change": 14.850000000000023,
+        "change_rate": 3.1852598614358385,
+        "name": "오락·문화",
+        "market": "KOSDAQ",
+        "prev_close": 466.21
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2056",
+        "close": 5053.49,
+        "change": 67.6899999999996,
+        "change_rate": 1.357655742308147,
+        "name": "음식료·담배",
+        "market": "KOSDAQ",
+        "prev_close": 4985.8
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2058",
+        "close": 39.21,
+        "change": 0.480000000000004,
+        "change_rate": 1.2393493415956727,
+        "name": "섬유·의류",
+        "market": "KOSDAQ",
+        "prev_close": 38.73
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2062",
+        "close": 8098.04,
+        "change": 112.67000000000007,
+        "change_rate": 1.4109552844764874,
+        "name": "종이·목재",
+        "market": "KOSDAQ",
+        "prev_close": 7985.37
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2063",
+        "close": 2446.35,
+        "change": 64.19000000000005,
+        "change_rate": 2.69461329213823,
+        "name": "출판·매체복제",
+        "market": "KOSDAQ",
+        "prev_close": 2382.16
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2065",
+        "close": 2310.44,
+        "change": 77.55999999999995,
+        "change_rate": 3.4735408978538898,
+        "name": "화학",
+        "market": "KOSDAQ",
+        "prev_close": 2232.88
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2066",
+        "close": 13561.4,
+        "change": 805.9799999999996,
+        "change_rate": 6.318725686806076,
+        "name": "제약",
+        "market": "KOSDAQ",
+        "prev_close": 12755.42
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2067",
+        "close": 45650.15,
+        "change": 447.0,
+        "change_rate": 0.9888691385445483,
+        "name": "비금속",
+        "market": "KOSDAQ",
+        "prev_close": 45203.15
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2068",
+        "close": 1765.95,
+        "change": 12.840000000000146,
+        "change_rate": 0.732412683744896,
+        "name": "금속",
+        "market": "KOSDAQ",
+        "prev_close": 1753.11
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2070",
+        "close": 584.35,
+        "change": 24.850000000000023,
+        "change_rate": 4.441465594280611,
+        "name": "기계·장비",
+        "market": "KOSDAQ",
+        "prev_close": 559.5
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2072",
+        "close": 1435.19,
+        "change": 38.090000000000146,
+        "change_rate": 2.726361749337925,
+        "name": "전기전자",
+        "market": "KOSDAQ",
+        "prev_close": 1397.1
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2074",
+        "close": 2291.99,
+        "change": 98.17999999999984,
+        "change_rate": 4.475319193549114,
+        "name": "의료·정밀기기",
+        "market": "KOSDAQ",
+        "prev_close": 2193.81
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2075",
+        "close": 4614.53,
+        "change": 84.81999999999971,
+        "change_rate": 1.872526055751907,
+        "name": "운송장비·부품",
+        "market": "KOSDAQ",
+        "prev_close": 4529.71
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2077",
+        "close": 649.15,
+        "change": -0.08000000000004093,
+        "change_rate": -0.012322289481391944,
+        "name": "기타제조",
+        "market": "KOSDAQ",
+        "prev_close": 649.23
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2114",
+        "close": 1175.36,
+        "change": 18.5,
+        "change_rate": 1.5991563369811386,
+        "name": "통신",
+        "market": "KOSDAQ",
+        "prev_close": 1156.86
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2118",
+        "close": 884.77,
+        "change": 20.559999999999945,
+        "change_rate": 2.3790513879728246,
+        "name": "IT 서비스",
+        "market": "KOSDAQ",
+        "prev_close": 864.21
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2181",
+        "close": 1871.96,
+        "change": 56.74000000000001,
+        "change_rate": 3.125791915029583,
+        "name": "코스닥 우량기업부",
+        "market": "KOSDAQ",
+        "prev_close": 1815.22
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2182",
+        "close": 1412.01,
+        "change": 52.289999999999964,
+        "change_rate": 3.8456446915541407,
+        "name": "코스닥 벤처기업부",
+        "market": "KOSDAQ",
+        "prev_close": 1359.72
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2183",
+        "close": 1431.51,
+        "change": 41.32999999999993,
+        "change_rate": 2.972996302637063,
+        "name": "코스닥 중견기업부",
+        "market": "KOSDAQ",
+        "prev_close": 1390.18
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2184",
+        "close": 9099.58,
+        "change": 508.6700000000001,
+        "change_rate": 5.921025828462876,
+        "name": "코스닥 기술성장기업부",
+        "market": "KOSDAQ",
+        "prev_close": 8590.91
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2189",
+        "close": 1988.24,
+        "change": 64.78999999999996,
+        "change_rate": 3.368426525254099,
+        "name": "코스닥 글로벌",
+        "market": "KOSDAQ",
+        "prev_close": 1923.45
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2203",
+        "close": 1595.3,
+        "change": 68.51999999999998,
+        "change_rate": 4.487876445853364,
+        "name": "코스닥 150",
+        "market": "KOSDAQ",
+        "prev_close": 1526.78
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2212",
+        "close": 2902.86,
+        "change": 150.45000000000027,
+        "change_rate": 5.466118783175482,
+        "name": "코스닥 150 소재",
+        "market": "KOSDAQ",
+        "prev_close": 2752.41
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2213",
+        "close": 274.06,
+        "change": 14.70999999999998,
+        "change_rate": 5.671871987661453,
+        "name": "코스닥 150 산업재",
+        "market": "KOSDAQ",
+        "prev_close": 259.35
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2214",
+        "close": 348.56,
+        "change": 19.45999999999998,
+        "change_rate": 5.91309632330598,
+        "name": "코스닥 150 필수소비재",
+        "market": "KOSDAQ",
+        "prev_close": 329.1
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2215",
+        "close": 536.56,
+        "change": 16.719999999999914,
+        "change_rate": 3.216374269005831,
+        "name": "코스닥 150 자유소비재",
+        "market": "KOSDAQ",
+        "prev_close": 519.84
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2216",
+        "close": 843.41,
+        "change": 24.850000000000023,
+        "change_rate": 3.035818999218142,
+        "name": "코스닥 150 정보기술",
+        "market": "KOSDAQ",
+        "prev_close": 818.56
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2217",
+        "close": 6685.91,
+        "change": 362.4499999999998,
+        "change_rate": 5.731830358696027,
+        "name": "코스닥 150 헬스케어",
+        "market": "KOSDAQ",
+        "prev_close": 6323.46
+      },
+      {
+        "date": "2025-11-28",
+        "code": "2218",
+        "close": 2079.19,
+        "change": 62.91000000000008,
+        "change_rate": 3.120102366734783,
+        "name": "코스닥 150 커뮤니케이션서비스",
+        "market": "KOSDAQ",
+        "prev_close": 2016.28
+      }
+    ]
+  }
+}
