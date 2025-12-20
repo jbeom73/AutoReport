@@ -11,7 +11,7 @@ from pykrx import stock
 
 # [ADD] 키움 업종별 투자자 수급 부착 함수
 try:
-    from kiwoom_sector_investor import attach_sector_investor_to_snapshot
+    from kiwoom_sector_investor__bak import attach_sector_investor_to_snapshot
 except ImportError:
     attach_sector_investor_to_snapshot = None
 
@@ -222,14 +222,16 @@ def create_daily_snapshot(target_date: dt.date | None = None) -> Dict[str, Any]:
         "sector": sector_block,
     }
 
-    # [ADD] 키움 업종별 투자자 수급 붙이기 (실패해도 전체 파이프라인은 계속)
+    # [ADD] 키움 업종별 투자자 수급 블록 부착 (옵션)
     if attach_sector_investor_to_snapshot is not None:
         try:
-            snapshot = attach_sector_investor_to_snapshot(snapshot, base_dt=iso)
+            snapshot = attach_sector_investor_to_snapshot(snapshot, target_date)
         except Exception as e:
+            # 여기 로그 포맷은 사용자가 요청한 그대로 맞춰둠
             print(f"[WARN] 업종별 투자자 수급 부착 실패: {e}")
 
     return snapshot
+
 
 
 

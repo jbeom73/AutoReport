@@ -31,3 +31,13 @@ def get_run_trade_date(today: dt.date | None = None) -> dt.date:
     elif wd == 6:  # 일요일
         return today - dt.timedelta(days=2)
     return today
+
+
+def get_report_iso_date(today: dt.date | None = None) -> str:
+    """
+    모든 데일리 파일에서 공통으로 쓰는 기준 날짜(문자열).
+    - 형식: 'YYYY-MM-DD'
+    - 내부적으로 get_run_trade_date()를 사용
+    """
+    d = get_run_trade_date(today)
+    return d.strftime("%Y-%m-%d")

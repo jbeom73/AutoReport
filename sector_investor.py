@@ -2,7 +2,7 @@
 from datetime import date
 import json
 
-from kiwoom_sector_investor import fetch_sector_investor_once
+from kiwoom_sector_investor__bak import fetch_sector_investor_once
 
 
 def main():

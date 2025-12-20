@@ -1,13 +1,23 @@
 # publish_daily_report_wp.py
 from __future__ import annotations
 
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional
 import sys
 import json
+from pathlib import Path
+from datetime import date
 
 from config import SNAPSHOT_DIR, REPORT_DIR
-from report_builder import build_section1_html
 from wp_client import post_to_wordpress
+
+# 🔹 섹션/타이틀/광고 빌더는 전부 별도 모듈로 분리
+from report_builder_titlebox import build_titlebox_html
+from report_builder_section_1 import build_section1_html
+from report_builder_section_2 import build_section2_html
+from report_builder_section_3 import build_section3_html
+from report_builder_section_4 import build_section4_html
+from report_builder_section_5 import build_section5_html
+from ad_blocks import build_ad_block
 
 
 # ============================================
@@ -18,7 +28,8 @@ def _load_snapshot_for_date(date_str: Optional[str] = None) -> tuple[Dict[str, A
     """
     스냅샷 JSON 로드.
     - date_str가 주어지면: SNAPSHOT_DIR/YYYY-MM-DD.json 직접 로드
-    - 없으면: SNAPSHOT_DIR에서 가장 최근 파일을 찾아 로드
+    - 없으면: SNAPSHOT_DIR에서 파일명(스템)이 'YYYY-MM-DD'인 것만 골라
+      가장 최근 파일을 로드
     반환: (snapshot_dict, iso_date)
     """
     SNAPSHOT_DIR.mkdir(exist_ok=True)
@@ -29,10 +40,24 @@ def _load_snapshot_for_date(date_str: Optional[str] = None) -> tuple[Dict[str, A
             raise FileNotFoundError(f"지정한 날짜의 스냅샷이 없습니다: {path}")
         iso_date = date_str
     else:
+        # 폴더 내 JSON 중에서 파일명이 날짜형식(YYYY-MM-DD)인 것만 필터링
         json_files = sorted(SNAPSHOT_DIR.glob("*.json"))
-        if not json_files:
-            raise FileNotFoundError(f"스냅샷 JSON이 없습니다: {SNAPSHOT_DIR}")
-        path = json_files[-1]
+        date_files: list[Path] = []
+        for p in json_files:
+            try:
+                # 파일명(stem)이 날짜 형식인지 검사
+                date.fromisoformat(p.stem)
+                date_files.append(p)
+            except ValueError:
+                # liquidity_daily.json 같은 비-날짜 파일은 스킵
+                continue
+
+        if not date_files:
+            raise FileNotFoundError(
+                f"날짜 형식(YYYY-MM-DD)의 스냅샷 JSON이 없습니다: {SNAPSHOT_DIR}"
+            )
+
+        path = date_files[-1]
         iso_date = path.stem  # "YYYY-MM-DD"
 
     with path.open("r", encoding="utf-8") as f:
@@ -76,356 +101,64 @@ def _load_top_netbuy_json(date_str: str) -> Dict[str, Any]:
 
 
 # ============================================
-# 2) 텍스트 → HTML 헬퍼 (섹션2)
-# ============================================
-
-def _issues_to_html(raw_issues: str) -> str:
-    """
-    '2. 데일리 증시 이슈' 텍스트를
-    h4(제목) + p(설명) 형태의 HTML로 변환.
-    """
-    if not raw_issues:
-        return ""
-
-    text = raw_issues.replace("\r\n", "\n").strip()
-    if not text:
-        return ""
-
-    lines = text.split("\n")
-    if lines and lines[0].strip().startswith("2. 데일리 증시 이슈"):
-        lines = lines[1:]
-
-    html_parts: list[str] = []
-    current_para_lines: list[str] = []
-
-    def flush_para():
-        nonlocal current_para_lines, html_parts
-        if current_para_lines:
-            html_parts.append(
-                "<p>" + "<br>".join(current_para_lines) + "</p>"
-            )
-            current_para_lines = []
-
-    for line in lines:
-        s = line.strip()
-        if not s:
-            flush_para()
-            continue
-
-        if s.startswith("* ") or s.startswith("- "):
-            flush_para()
-            title = s[2:].strip()
-            if title.startswith("**") and title.endswith("**"):
-                title = title[2:-2].strip()
-            html_parts.append(f"<h4>{title}</h4>")
-        else:
-            current_para_lines.append(s)
-
-    flush_para()
-    return "\n".join(html_parts)
-
-
-def _plain_text_to_html(raw_text: str, strip_heading_prefix: str | None = None) -> str:
-    """
-    일반 텍스트를 <p>/<br> 기반 HTML로 변환.
-    """
-    if not raw_text:
-        return ""
-
-    text = raw_text.replace("\r\n", "\n").strip()
-    if not text:
-        return ""
-
-    lines = text.split("\n")
-    if strip_heading_prefix and lines:
-        first = lines[0].strip()
-        if first.startswith(strip_heading_prefix):
-            lines = lines[1:]
-
-    text = "\n".join(lines).strip()
-    if not text:
-        return ""
-
-    blocks = [b.strip() for b in text.split("\n\n") if b.strip()]
-    html_paras = [f"<p>{b.replace('\n', '<br>')}</p>" for b in blocks]
-
-    return "\n".join(html_paras)
-
-
-# ============================================
-# 3) 섹션별 HTML 빌더 (2번, 3번)
-# ============================================
-
-def build_section2_html(issues_text: str) -> str:
-    """
-    2. 데일리 증시 이슈 섹션 HTML 구성
-    - 제목: <h2 class="mr-h2">
-    - 본문: h4 + p 구조
-    """
-    body_html = _issues_to_html(issues_text)
-
-    section2_html = f"""
-<section class="mr-daily-wrap section2">
-  <h2 class="mr-h2">2. 데일리 증시 이슈</h2>
-  <div class="mr-daily-issues">
-    {body_html}
-  </div>
-</section>
-""".strip()
-    return section2_html
-
-
-def _extract_pair(
-        top_data: Dict[str, Any],
-        market: str,
-        investor: str,
-        top_n: int = 10,
-) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """
-    JSON에서 (매수 top N, 매도 top N) 리스트 추출.
-    """
-    m = top_data.get(market, {})
-    inv = m.get(investor, {})
-
-    if not isinstance(inv, dict):
-        return [], []
-
-    buy = (
-            inv.get("buy")
-            or inv.get("top_buy")
-            or []
-    )
-    sell = (
-            inv.get("sell")
-            or inv.get("top_sell")
-            or []
-    )
-
-    if not isinstance(buy, list):
-        buy = []
-    if not isinstance(sell, list):
-        sell = []
-
-    buy = buy[:top_n]
-    sell = sell[:top_n]
-
-    return buy, sell
-
-
-def _fmt_uk(amount: float | int | None) -> str:
-    """
-    원 단위 금액을 '억 원' 단위 문자열로 변환.
-    """
-    try:
-        v = float(amount)
-    except (TypeError, ValueError):
-        return "0.0"
-    return f"{v / 1e8:.1f}"
-
-
-def _build_topnetbuy_table_block(
-        title: str,
-        buy_list: List[Dict[str, Any]],
-        sell_list: List[Dict[str, Any]],
-) -> str:
-    """
-    섹션3에서 사용하는 하나의 테이블 블록 (제목 + 표)
-    워드프레스 호환성을 위해 <style> 태그 대신 인라인 style 속성 사용
-    """
-
-    # 1. 스타일 정의 (문자열)
-    # 테이블 전체
-    style_table = (
-        "width: 100%; "
-        "border-collapse: separate; "
-        "border-spacing: 0; "
-        "table-layout: fixed; "
-        "text-align: center; "
-        "border: 1.5px solid #d0d7de; "
-        "border-radius: 12px; "
-        "overflow: hidden; "
-        "background: #fff; "
-        "font-size: 16px; "
-        "margin-bottom: 20px;"
-    )
-
-    # 헤더 (Th)
-    style_th = (
-        "background: #f6f8fa; "
-        "font-weight: 700; "
-        "padding: 8px 6px; "
-        "border-bottom: 1px solid #d0d7de; "
-        "word-break: keep-all;"
-    )
-
-    # 일반 셀 (Td) - 기본
-    style_td_base = (
-        "padding: 8px 6px; "
-        "border-bottom: 1px solid #eef1f4; "
-        "word-break: break-all;"
-    )
-
-    # 마지막 행 셀 (Td) - 밑줄 제거
-    style_td_last = (
-        "padding: 8px 6px; "
-        "border-bottom: none; "
-        "word-break: break-all;"
-    )
-
-    # 세로 구분선 (Right Border)
-    style_border_right = "border-right: 1px solid #d0d7de;"
-
-    # 2. 행(Row) 생성
-    rows: List[str] = []
-
-    # 1위부터 10위까지 루프
-    for rank in range(1, 11):
-        buy = buy_list[rank - 1] if rank - 1 < len(buy_list) else {}
-        sell = sell_list[rank - 1] if rank - 1 < len(sell_list) else {}
-
-        b_name = buy.get("name") or "-"
-        b_amt = _fmt_uk(buy.get("amount") or 0.0)
-        s_name = sell.get("name") or "-"
-        s_amt = _fmt_uk(sell.get("amount") or 0.0)
-
-        # 마지막 행(10위)인지 확인하여 스타일 결정
-        is_last = (rank == 10)
-        td_style = style_td_last if is_last else style_td_base
-
-        rows.append("<tr>")
-        # 1. 순위 (우측 선)
-        rows.append(f'<td style="{td_style} {style_border_right}">{rank}</td>')
-        # 2. 순매수 종목
-        rows.append(f'<td style="{td_style}">{b_name}</td>')
-        # 3. 순매수 금액 (우측 선)
-        rows.append(f'<td style="{td_style} {style_border_right}">{b_amt}</td>')
-        # 4. 순매도 종목
-        rows.append(f'<td style="{td_style}">{s_name}</td>')
-        # 5. 순매도 금액
-        rows.append(f'<td style="{td_style}">{s_amt}</td>')
-        rows.append("</tr>")
-
-    # 3. 테이블 HTML 조립
-    table_html = f"""
-  <h3 style="margin-top: 30px; margin-bottom: 10px;">{title}</h3>
-  <table style="{style_table}">
-    <colgroup>
-      <col style="width:10%">
-      <col style="width:25%">
-      <col style="width:20%">
-      <col style="width:25%">
-      <col style="width:20%">
-    </colgroup>
-    <thead>
-      <tr>
-        <th rowspan="2" style="{style_th} {style_border_right}">순위</th>
-        <th colspan="2" style="{style_th} {style_border_right}">순매수</th>
-        <th colspan="2" style="{style_th}">순매도</th>
-      </tr>
-      <tr>
-        <th style="{style_th}">종목</th>
-        <th style="{style_th} {style_border_right}">거래대금(억원)</th>
-        <th style="{style_th}">종목</th>
-        <th style="{style_th}">거래대금(억원)</th>
-      </tr>
-    </thead>
-    <tbody>
-      {''.join(rows)}
-    </tbody>
-  </table>
-""".rstrip()
-    return table_html
-
-
-def build_section3_html(top_data: Dict[str, Any]) -> str:
-    """
-    3. 데일리 외국인·기관 매매 상위 종목 섹션 HTML
-    - JSON 기반 테이블 4개(KOSPI/KOSDAQ · 외국인/기관)
-    - 인라인 스타일이 적용된 _build_topnetbuy_table_block 호출
-    """
-    if not top_data:
-        # JSON 없으면 예전 텍스트용 안내만 간단히 출력
-        fallback = "<p>※ top_netbuy 데이터가 없어 표를 생성하지 못했습니다.</p>"
-        return f"""
-<section class="mr-daily-wrap section3">
-  <h2 class="mr-h2">3. 데일리 외국인·기관 매매 상위 종목</h2>
-  {fallback}
-</section>
-""".strip()
-
-    # 각 조합별 데이터 추출
-    kospi_foreign_buy, kospi_foreign_sell = _extract_pair(top_data, "KOSPI", "foreign")
-    kospi_inst_buy, kospi_inst_sell = _extract_pair(top_data, "KOSPI", "institution")
-    kosdaq_foreign_buy, kosdaq_foreign_sell = _extract_pair(top_data, "KOSDAQ", "foreign")
-    kosdaq_inst_buy, kosdaq_inst_sell = _extract_pair(top_data, "KOSDAQ", "institution")
-
-    block1 = _build_topnetbuy_table_block(
-        "3-1. KOSPI 외국인 매매 종목",
-        kospi_foreign_buy,
-        kospi_foreign_sell,
-    )
-    block2 = _build_topnetbuy_table_block(
-        "3-2. KOSPI 기관 매매 종목",
-        kospi_inst_buy,
-        kospi_inst_sell,
-    )
-    block3 = _build_topnetbuy_table_block(
-        "3-3. KOSDAQ 외국인 매매 종목",
-        kosdaq_foreign_buy,
-        kosdaq_foreign_sell,
-    )
-    block4 = _build_topnetbuy_table_block(
-        "3-4. KOSDAQ 기관 매매 종목",
-        kosdaq_inst_buy,
-        kosdaq_inst_sell,
-    )
-
-    section3_html = f"""
-<section class="mr-daily-wrap section3">
-  <h2 class="mr-h2">3. 데일리 외국인·기관 매매 상위 종목</h2>
-  <p style="color: #666; font-size: 14px; margin-bottom: 20px;">단위: 억 원 (pykrx 일별 통계 기준, 현물 / 순매수·순매도 거래대금)</p>
-  {block1}
-  {block2}
-  {block3}
-  {block4}
-</section>
-""".strip()
-
-    return section3_html
-
-
-# ============================================
-# 4) 전체 본문 HTML 빌더
+# 2) 전체 본문 HTML 빌더 (섹션 조립만 담당)
 # ============================================
 
 def build_daily_post_html(
-        snapshot: Dict[str, Any],
-        comment_text: str,
-        issues_text: str,
-        top_netbuy_data: Dict[str, Any],
+    snapshot: Dict[str, Any],
+    iso_date: str,
+    comment_text: str,
+    issues_text: str,
+    top_netbuy_data: Dict[str, Any],
+    deposit_credit_text: str,
 ) -> str:
     """
     워드프레스에 올릴 최종 본문 HTML 구성.
 
     구성:
-      1. 오늘 한국 증시 마감 요약  → report_builder.build_section1_html 사용
-      2. 데일리 증시 이슈          → h4 + p 구조
-      3. 데일리 외국인·기관 매매 상위 종목 → JSON 기반 테이블 4개
+      - 타이틀 박스  → build_titlebox_html
+      - 1. 오늘 한국 증시 마감 요약         → build_section1_html
+      - 2. 데일리 증시 이슈                 → build_section2_html
+      - (광고 블럭)
+      - 4. 업종별 외국인·기관 수급 동향      → build_section4_html
+      - (광고 블럭)
+      - 3. 데일리 외국인·기관 매매 상위 종목 → build_section3_html (섹션 내부 중간 광고 포함)
+      - (광고 블럭)
+      - 5. 증시 자금 동향 (예탁금·신용 + 그래프) → build_section5_html
     """
-    section1_html = build_section1_html(snapshot, comment_text)
+    d = date.fromisoformat(iso_date)
+
+    # 상단 타이틀
+    titlebox_html = build_titlebox_html(iso_date)
+
+    # 섹션별 HTML (각각 전담 파일에서 가져옴)
+    section1_html = build_section1_html(snapshot, comment_text, iso_date)
     section2_html = build_section2_html(issues_text)
     section3_html = build_section3_html(top_netbuy_data)
+    section4_html = build_section4_html(snapshot, iso_date)
+    section5_html = build_section5_html(deposit_credit_text, d)
 
-    parts = [
-        section1_html,  # 이미 <div class="mr-daily-page"> 포함
+    # 인아티클 광고 블록 (공통 하나 만들어 재사용)
+    ad_block_html = build_ad_block()
+
+    parts: list[str] = [
+        titlebox_html,
+        section1_html,
         section2_html,
+        ad_block_html,
+        section4_html,
+        ad_block_html,
         section3_html,
+        ad_block_html,
+        section5_html,
     ]
-    return "\n\n".join(parts)
+
+    # 비어있는 섹션은 자동으로 제거
+    return "\n\n".join(p for p in parts if p and p.strip())
 
 
 # ============================================
-# 5) 엔트리 포인트
+# 3) 엔트리 포인트
 # ============================================
 
 def main():
@@ -444,7 +177,8 @@ def main():
     # 2) 섹션별 텍스트 로드
     comment = _load_section_text(iso_date, "1_comment")
     issues = _load_section_text(iso_date, "2_issues")
-    print("[2] 섹션 텍스트 로드 완료 (1_comment / 2_issues)")
+    deposit_credit = _load_section_text(iso_date, "5_deposit_credit")
+    print("[2] 섹션 텍스트 로드 완료 (1_comment / 2_issues / 5_deposit_credit)")
 
     # 3) top_netbuy JSON 로드
     top_netbuy_data = _load_top_netbuy_json(iso_date)
@@ -452,22 +186,26 @@ def main():
     # 4) 워드프레스용 전체 HTML 본문 구성
     content_html = build_daily_post_html(
         snapshot=snapshot,
+        iso_date=iso_date,
         comment_text=comment,
         issues_text=issues,
         top_netbuy_data=top_netbuy_data,
+        deposit_credit_text=deposit_credit,
     )
     print("[3] HTML 본문 빌드 완료")
 
     # 5) 워드프레스 업로드
-    title = f"{iso_date} 데일리 한국 증시 요약"
-    slug = f"{iso_date}-korea-stock-daily-summary"
+    title = "데일리 한국 증시 마감 시황 · 오늘 외국인·기관 순매수 상위 종목"
+    slug = "korea-stock-daily-summary"   # 고정 슬러그 (매일 덮어쓰기)
 
     print(f"[4] 워드프레스 업로드 시도 → title='{title}', slug='{slug}'")
     result = post_to_wordpress(
         title=title,
         content=content_html,
         slug=slug,
-        status="draft",  # 처음엔 draft, 확인 후 publish
+        status="publish",
+        overwrite=True,   # 슬러그 동일 페이지 덮어쓰기
+        post_type="page", # 페이지로 발행 ("post"로 바꾸면 글)
     )
 
     print(

@@ -1,7 +1,11 @@
 # summary_gen.py
 from __future__ import annotations
 
+import json
+import os
+import re
 from typing import Dict, Any, List
+from pathlib import Path
 
 import google.generativeai as genai
 import feedparser
@@ -9,19 +13,138 @@ import feedparser
 from secret_config import GEMINI_API_KEY
 from utils import fmt_num, to_uk
 from sector_filter import apply_sector_filter_to_snapshot
-from config import REPORT_DIR  # ← 추가
+from config import REPORT_DIR  # Path
 
 
+# ============================================================
+# [USER CONFIG]  ✅ 여기만 조절
+# ============================================================
+
+# S03 카드 JSON도 같이 저장할지
+ENABLE_S03_ISSUES_JSON = True
+
+# S03 카드 JSON 파일명
+S03_ISSUES_JSON_NAME = "{date}_2_issues_s03.json"
+
+# S03 카드 최대 개수 (issues가 4개면 상위 3개만)
+S03_MAX_CARDS = 3
+
+# S03 카드 글자수 제한 (렌더에서 잘 안 깨지게)
+S03_TITLE_MAX_CHARS = 18
+S03_DETAIL_MAX_CHARS = 44
+
+# ============================================================
 # Gemini 설정
+# ============================================================
 if not GEMINI_API_KEY:
     raise RuntimeError("secret_config.GEMINI_API_KEY에 실제 API 키를 입력해 주세요.")
 genai.configure(api_key=GEMINI_API_KEY)
 
 
+def call_gemini(
+    prompt: str,
+    model_name: str = "gemini-2.5-flash",
+    temperature: float = 0.3,
+) -> str:
+    """
+    공통 Gemini 호출 래퍼.
+    """
+    model = genai.GenerativeModel(model_name)
+    resp = model.generate_content(
+        prompt,
+        generation_config={"temperature": temperature},
+    )
+    return (resp.text or "").strip()
+
+
+# ============================================
+# 저장/파싱 유틸
+# ============================================
+def _atomic_write_text(path: Path, text: str) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(str(tmp), str(path))
+
+
+def _extract_json_object_text(raw: str) -> str:
+    """
+    Gemini가 실수로 ```json ...``` 또는 앞뒤 잡문을 붙여도
+    JSON 객체만 안전하게 추출.
+    """
+    t = (raw or "").strip()
+
+    # 코드펜스 제거
+    if "```" in t:
+        lines: List[str] = []
+        in_fence = False
+        for line in t.splitlines():
+            if line.strip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                lines.append(line)
+        if lines:
+            t = "\n".join(lines).strip()
+
+    l = t.find("{")
+    r = t.rfind("}")
+    if l == -1 or r == -1 or r <= l:
+        raise ValueError("JSON 객체를 찾을 수 없습니다(첫 '{'~마지막 '}' 추출 실패).")
+    return t[l : r + 1].strip()
+
+
+def _clip_text(s: str, max_chars: int) -> str:
+    t = (s or "").strip()
+    if len(t) <= max_chars:
+        return t
+    if max_chars <= 1:
+        return "…"
+    return t[: max_chars - 1].rstrip() + "…"
+
+
+def _normalize_spaces(s: str) -> str:
+    return re.sub(r"\s+", " ", (s or "").strip())
+
+
+def _validate_issues_bundle_schema(payload: dict) -> None:
+    """
+    Gemini가 반환해야 하는 스키마(최소) 검증
+    """
+    if not isinstance(payload, dict):
+        raise ValueError("payload is not a dict")
+
+    if "issues_long" not in payload:
+        raise ValueError("missing key: issues_long")
+    if not isinstance(payload["issues_long"], str):
+        raise ValueError("issues_long must be str")
+
+    if "s03_cards" not in payload:
+        raise ValueError("missing key: s03_cards")
+    if not isinstance(payload["s03_cards"], list):
+        raise ValueError("s03_cards must be list")
+
+    for i, c in enumerate(payload["s03_cards"]):
+        if not isinstance(c, dict):
+            raise ValueError(f"s03_cards[{i}] is not an object")
+        if "title" not in c or "detail" not in c:
+            raise ValueError(f"s03_cards[{i}] missing title/detail")
+        if not isinstance(c["title"], str) or not isinstance(c["detail"], str):
+            raise ValueError(f"s03_cards[{i}] title/detail must be str")
+
+
+def _postprocess_s03_cards(cards: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    out: List[Dict[str, str]] = []
+    for c in cards[:S03_MAX_CARDS]:
+        title = _clip_text(_normalize_spaces(c.get("title", "")), S03_TITLE_MAX_CHARS)
+        detail = _clip_text(_normalize_spaces(c.get("detail", "")), S03_DETAIL_MAX_CHARS)
+        if title and detail:
+            out.append({"title": title, "detail": detail})
+    return out
+
+
 # ============================================
 # RSS 뉴스
 # ============================================
-
 def fetch_market_news_rss(max_items: int = 20) -> List[Dict[str, str]]:
     url = (
         "https://news.google.com/rss/search"
@@ -51,7 +174,6 @@ def fetch_market_news_rss(max_items: int = 20) -> List[Dict[str, str]]:
 # ============================================
 # 프롬프트용 포맷터
 # ============================================
-
 def _format_snapshot_for_prompt(snapshot: Dict[str, Any]) -> str:
     lines: List[str] = []
 
@@ -129,12 +251,6 @@ def summarize_daily_market_gemini(
     date_str: str | None = None,
     model_name: str = "gemini-2.5-flash",
 ) -> str:
-    """
-    1. 데일리 마켓 요약 (Gemini)
-    - snapshot 기반으로 "오늘 한국 증시 마감 요약" 텍스트를 생성
-    - date_str가 주어지면 REPORT_DIR 아래에
-      YYYY-MM-DD_1_comment.txt 파일로도 저장
-    """
     snapshot = apply_sector_filter_to_snapshot(snapshot, top_n=3)
     fact_block = _format_snapshot_for_prompt(snapshot)
 
@@ -151,31 +267,14 @@ def summarize_daily_market_gemini(
 {fact_block}
 
 [작성 규칙]
-1. 분량:
-   - 문장 기준 3~5문장
-   - 단락은 1~2개까지만 (너무 길게 늘이지 말 것)
-2. 역할:
-   - KOSPI / KOSDAQ의 방향성과 온도차를 한두 문장으로 요약
-   - 투자자 수급에서 누가 매수/매도를 주도했는지 방향만 언급
-   - 상승/하락이 두드러진 업종 특징을 한두 문장으로 정리
-3. 이미 지수·수급·업종별 자세한 수치는 앞쪽 테이블에 있습니다.
-   - 3,926.59p, 2조 원, 3.71% 같은 구체적인 숫자는 가급적 쓰지 말고,
-     "1%대 하락", "2조 원 안팎의 대규모 매도", "3% 이상 급등"처럼
-     대략적인 표현으로만 필요할 때 최소한으로 사용해 주세요.
-4. 과도한 예측/권유 표현은 사용하지 말고,
-   오늘 장의 특징을 담담하게 설명하는 평서형 한국어로 작성합니다.
-5. 제목(예: "1. 오늘 한국 증시 마감 요약"이나 "1.1 지수·업종 흐름 요약")은
-   따로 쓰지 말고, 순수 본문 문장만 작성해 주세요.
+1. 분량: 3~5문장, 단락 1~2개
+2. 숫자 나열 금지(필요하면 "1%대" 같은 개략만)
+3. 과도한 예측/권유 금지, 평서형 한국어
+4. 제목 없이 본문만 출력
 """
 
-    model = genai.GenerativeModel(model_name)
-    response = model.generate_content(
-        prompt,
-        generation_config={"temperature": 0.3},
-    )
-    text = (response.text or "").strip()
+    text = call_gemini(prompt, model_name=model_name, temperature=0.3)
 
-    # 🔹 옵션: date_str가 넘겨졌으면 txt 파일로도 저장
     if date_str:
         out_path = REPORT_DIR / f"{date_str}_1_comment.txt"
         out_path.write_text(text, encoding="utf-8")
@@ -185,7 +284,7 @@ def summarize_daily_market_gemini(
 
 
 # ============================================
-# 2. 데일리 증시 이슈
+# 2. 데일리 증시 이슈  ✅ 긴버전 + S03 짧은버전 동시 생성
 # ============================================
 def summarize_daily_issues_gemini(
     snapshot: Dict[str, Any],
@@ -194,49 +293,59 @@ def summarize_daily_issues_gemini(
     model_name: str = "gemini-2.5-flash",
 ) -> str:
     """
-    2. 데일리 증시 이슈 요약 (Gemini)
-    - snapshot + 뉴스 목록 기반으로 "2. 데일리 증시 이슈" 텍스트 생성
-    - date_str가 주어지면 REPORT_DIR 아래에
-      YYYY-MM-DD_2_issues.txt 파일로도 저장
+    - 2_issues.txt(긴 버전) 생성/저장
+    - (옵션) 2_issues_s03.json(짧은 카드 버전)도 같은 호출에서 함께 생성/저장
+      => 후처리로 줄이지 않음(의미 희석 방지)
     """
 
-    # 0) 뉴스가 아예 없는 경우: 기본 문구 사용
+    # 0) 뉴스 없음: 긴버전 기본문구 + S03 카드는 비움
     if not news_items:
-        result_text = (
+        issues_long = (
             "2. 데일리 증시 이슈\n\n"
             "- 오늘은 뚜렷하게 지수를 크게 흔든 개별 뉴스 이벤트보다는, "
             "기존 이슈 소화와 수급/업종 재조정 흐름이 중심이었던 하루였습니다."
         )
 
         if date_str:
-            out_path = REPORT_DIR / f"{date_str}_2_issues.txt"
-            out_path.write_text(result_text, encoding="utf-8")
-            print(f"✅ 2번 섹션 이슈 txt 저장 완료(뉴스 없음 기본문구): {out_path}")
+            out_txt = REPORT_DIR / f"{date_str}_2_issues.txt"
+            out_txt.write_text(issues_long, encoding="utf-8")
+            print(f"✅ 2번 섹션 이슈 txt 저장 완료(뉴스 없음 기본문구): {out_txt}")
 
-        return result_text
+            if ENABLE_S03_ISSUES_JSON:
+                out_json = REPORT_DIR / S03_ISSUES_JSON_NAME.format(date=date_str)
+                payload = {"date": date_str, "cards": []}
+                _atomic_write_text(out_json, json.dumps(payload, ensure_ascii=False, indent=2))
+                print(f"✅ S03 이슈 카드 JSON 저장 완료(뉴스 없음): {out_json}")
+
+        return issues_long
 
     fact_block = _format_snapshot_for_prompt(snapshot)
 
+    # 뉴스 블록
     lines: List[str] = []
     for i, n in enumerate(news_items, start=1):
         title = n.get("title", "")
         summary = n.get("summary", "")
         link = n.get("link", "")
-
         if len(summary) > 200:
             summary = summary[:200] + "..."
-
         lines.append(
             f"{i}. {title}\n"
             f"   - {summary}\n"
             f"   - 링크: {link}"
         )
-
     news_block = "\n".join(lines)
 
+    # ✅ 핵심: "긴버전 + 짧은카드"를 JSON으로 동시 출력
     prompt = f"""
-다음은 한국 주식시장 마감 데이터와, 관련 뉴스 헤드라인 목록입니다.
-이 정보를 바탕으로 블로그 리포트의 "2. 데일리 증시 이슈" 섹션을 작성해 주세요.
+너는 한국 증시 리포트 작성자다.
+아래 마감 데이터 요약 + 뉴스 헤드라인 목록을 참고해,
+(1) 블로그용 긴 버전 이슈 텍스트와
+(2) 유튜브 S03 화면용 '짧은 카드 데이터'를
+동시에 생성해라.
+
+출력은 반드시 'JSON 하나'만 반환한다.
+추가 설명/마크다운/코드블록 절대 금지.
 
 [마감 데이터 요약]
 {fact_block}
@@ -244,45 +353,62 @@ def summarize_daily_issues_gemini(
 [뉴스 헤드라인 목록]
 {news_block}
 
-[섹션 역할 분리 - 매우 중요]
-- 1번 섹션("오늘 한국 증시 마감 요약")에서는 이미
-  KOSPI/KOSDAQ 지수 수준, 등락률, 투자자별 수급, 업종 등락 상위/하위가
-  자세히 설명되어 있습니다.
-- 2번 섹션은 "오늘 시장을 움직인 배경 이슈"만 정리하는 공간입니다.
-- 따라서 이 섹션에서는 지수·수급·업종 숫자를 다시 길게 나열하거나
-  1번 섹션의 내용을 다시 요약하는 문장을 쓰지 마세요.
-- 지수/수급 언급이 필요할 때는
-  "코스닥은 정부 대책 기대감으로 강세를 보였다"처럼
-  한두 문장으로만 간단히 언급하고, 숫자는 가능한 한 쓰지 않습니다.
+[역할 분리 - 매우 중요]
+- 2번 섹션은 "시장 배경 이슈"만 정리한다.
+- 지수/수급/업종 수치를 재나열하거나 1번 섹션을 반복하지 말 것.
+- "강세 업종/약세 업종", "예탁금/신용" 같은 뒤에 나올 내용은 넣지 말 것.
 
-[작성 규칙]
-1. 전체 제목은 반드시 아래와 같이 시작하세요.
-   "2. 데일리 증시 이슈"
-2. 그 아래에 2~4개의 핵심 이슈를 bullet 형식으로 정리합니다.
-   - 각 bullet은 서로 다른 '주제'여야 하며,
-     같은 내용(예: 코스닥 강세, 외국인 2조 매도 등)을
-     여러 bullet에서 반복해서 설명하지 마세요.
-3. 각 이슈마다:
-   - 어떤 사건/뉴스인지 한 줄로 요약
-   - 오늘 지수/수급/업종과의 연결을 1~2문장으로 설명하되,
-     이미 1번 섹션에서 나온 숫자·수치 설명을 그대로 반복하지 않습니다.
-4. 지수·수급에 대한 구체적인 수치(예: 3,926.59p, 2조 원, 3.7% 등)는
-   특별히 필요한 경우가 아니면 쓰지 말고,
-   "대규모 순매도", "3%대 급등"처럼 개략적인 표현으로만 씁니다.
-5. 과도한 예측/권유 표현은 피하고, 팩트 기반 해석 중심.
-6. 블로그에 그대로 붙여넣을 수 있는 평서형 한국어 문장.
-"""
+[출력 JSON 스키마 (키 이름 변경 금지)]
+{{
+  "issues_long": "2. 데일리 증시 이슈\\n\\n- ...",
+  "s03_cards": [
+    {{"title":"...", "detail":"..."}},
+    {{"title":"...", "detail":"..."}}
+  ]
+}}
 
-    model = genai.GenerativeModel(model_name)
-    response = model.generate_content(
-        prompt,
-        generation_config={"temperature": 0.4},
-    )
-    result_text = (response.text or "").strip()
+[issues_long 작성 규칙]
+- 반드시 제목은 첫 줄에: "2. 데일리 증시 이슈"
+- 그 아래 bullet 2~4개.
+- 각 bullet은 서로 다른 주제.
+- 숫자/수치/퍼센트 최대한 배제. 필요하면 "대규모", "급락" 같은 개략 표현.
 
+[s03_cards 작성 규칙]
+- issues_long의 bullet과 같은 이슈를 기반으로, 상위 {S03_MAX_CARDS}개만 카드로 만든다.
+- 카드 개수는 이슈가 1개면 1개, 2개면 2개… 강제 채우지 말 것.
+- title: 이슈 핵심 키워드/짧은 제목 (짧게)
+- detail: 한 문장 요약(짧게). 지수/업종/예탁금/신용 중복 내용 금지.
+- 너무 일반론(“이슈 없음”)이면 cards는 빈 배열로.
+
+[최종 점검]
+- 출력은 JSON만.
+- 따옴표/쉼표 포함해 파싱 가능한 올바른 JSON.
+""".strip()
+
+    raw = call_gemini(prompt, model_name=model_name, temperature=0.4)
+
+    # JSON 강제 파싱
+    try:
+        json_text = _extract_json_object_text(raw)
+        payload = json.loads(json_text)
+        _validate_issues_bundle_schema(payload)
+    except Exception as e:
+        preview = raw[:300].replace("\n", "\\n").replace("\r", "\\r")
+        raise RuntimeError(f"[FATAL] issues bundle JSON 파싱 실패: {e} / preview={preview}")
+
+    issues_long = (payload.get("issues_long") or "").strip()
+    s03_cards = _postprocess_s03_cards(payload.get("s03_cards") or [])
+
+    # 저장
     if date_str:
-        out_path = REPORT_DIR / f"{date_str}_2_issues.txt"
-        out_path.write_text(result_text, encoding="utf-8")
-        print(f"✅ 2번 섹션 이슈 txt 저장 완료: {out_path}")
+        out_txt = REPORT_DIR / f"{date_str}_2_issues.txt"
+        out_txt.write_text(issues_long, encoding="utf-8")
+        print(f"✅ 2번 섹션 이슈 txt 저장 완료: {out_txt}")
 
-    return result_text
+        if ENABLE_S03_ISSUES_JSON:
+            out_json = REPORT_DIR / S03_ISSUES_JSON_NAME.format(date=date_str)
+            out_payload = {"date": date_str, "cards": s03_cards}
+            _atomic_write_text(out_json, json.dumps(out_payload, ensure_ascii=False, indent=2))
+            print(f"✅ S03 이슈 카드 JSON 저장 완료: {out_json}")
+
+    return issues_long

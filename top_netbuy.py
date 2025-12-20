@@ -29,21 +29,15 @@ def _get_top_net_buy_by_investor(
     """
     ymd = date_to_yyyymmdd(d)
 
-    # pykrx 인자 순서: (from, to, market, investor)
     df = stock.get_market_net_purchases_of_equities_by_ticker(
         ymd, ymd, market, investor
     )
     if df.empty:
         return {"top_buy": [], "top_sell": []}
 
-    # --------------------------------------------------
     # 순매수 '거래대금' 컬럼 자동 탐색
-    #   1) "순매수" + "대금" 이 모두 포함된 컬럼 우선 (예: "순매수거래대금")
-    #   2) 없으면 "순매수" 가 포함된 첫 번째 컬럼로 fallback
-    # --------------------------------------------------
     net_col: str | None = None
 
-    # 1) '순매수' + '대금' 들어간 컬럼 우선
     cand_value = [
         c for c in df.columns
         if ("순매수" in str(c)) and ("대금" in str(c))
@@ -51,13 +45,11 @@ def _get_top_net_buy_by_investor(
     if cand_value:
         net_col = cand_value[0]
     else:
-        # 2) 그래도 못 찾으면 '순매수'만 들어간 첫 컬럼
         net_cols = [c for c in df.columns if "순매수" in str(c)]
         if not net_cols:
             raise RuntimeError(f"[순매수] 컬럼을 찾을 수 없습니다: {df.columns.tolist()}")
         net_col = net_cols[0]
 
-    # 디버그 로그(어느 컬럼을 쓰는지 확인용)
     print(f"[top_netbuy] {ymd} {market}/{investor} 순매수 기준 컬럼: {net_col}")
 
     df = df.fillna(0)
@@ -65,7 +57,7 @@ def _get_top_net_buy_by_investor(
 
     # 순매수(양수) 상위 N개
     s_buy = s[s > 0].sort_values(ascending=False).head(top_n)
-    # 순매도(음수) 절대값 큰 순으로 N개 (가장 음수 큰 것부터)
+    # 순매도(음수) 절대값 큰 순으로 N개
     s_sell = s[s < 0].sort_values(ascending=True).head(top_n)
 
     def _to_list(series) -> List[Dict[str, Any]]:
@@ -79,7 +71,7 @@ def _get_top_net_buy_by_investor(
                 {
                     "ticker": str(ticker),
                     "name": name,
-                    "amount": float(amount),  # 원 단위 net (양수=순매수, 음수=순매도)
+                    "amount": float(amount),
                 }
             )
         return out
